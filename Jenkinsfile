@@ -41,6 +41,8 @@ pipeline {
                     env.IMAGE_TAG = "${imageTag}-b${env.BUILD_NUMBER}"
                     env.IMAGE_20 = "${env.IMAGE_BASE}:node20-${env.IMAGE_TAG}"
                     env.IMAGE_22 = "${env.IMAGE_BASE}:node22-${env.IMAGE_TAG}"
+                    def buildSlug = (env.BUILD_TAG ?: "build-${env.BUILD_NUMBER}").replaceAll('[^A-Za-z0-9_.-]', '-').toLowerCase()
+                    env.CONTAINER_NAME = "movie-finder-smoke-${buildSlug}"
 
                     echo "Pipeline flow: ${env.PIPELINE_FLOW}"
                     runCmd(
@@ -141,9 +143,10 @@ pipeline {
                     )
                 }
 
-                def gitCommit = fileExists('.git')
-                    ? runCmd('@git rev-parse --short HEAD', 'git rev-parse --short HEAD', true).trim()
-                    : 'N/A'
+                def gitCommit = 'N/A'
+                if (fileExists('.git')) {
+                    gitCommit = runCmd('@git rev-parse --short HEAD', 'git rev-parse --short HEAD', true).trim()
+                }
                 def reportContent = """========================================
 JENKINS PIPELINE STATUS REPORT
 ========================================
