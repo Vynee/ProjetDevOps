@@ -16,6 +16,7 @@ pipeline {
         IMAGE_BASE     = 'movie-finder-ci'
         CONTAINER_NAME = "movie-finder-smoke-${env.BUILD_NUMBER}"
         GIT_BASH       = 'C:\\Program Files\\Git\\bin\\bash.exe'
+        DOCKER_BIN     = 'C:\\Users\\amirm\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
     }
 
     stages {
@@ -28,6 +29,10 @@ pipeline {
         stage('Setup') {
             steps {
                 script {
+                    if (!isUnix() && fileExists("${env.DOCKER_BIN}\\docker.exe")) {
+                        env.PATH = "${env.DOCKER_BIN};${env.PATH}"
+                    }
+
                     if (env.CHANGE_ID) {
                         env.PIPELINE_FLOW = "Pull request #${env.CHANGE_ID} -> ${env.CHANGE_TARGET}"
                     } else if (env.TAG_NAME) {
