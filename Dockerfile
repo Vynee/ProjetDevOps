@@ -9,7 +9,7 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+RUN npm run lint && npm run build
 
 # --- STAGE 2 : Production (Serveur léger Nginx) ---
 FROM nginx:alpine
